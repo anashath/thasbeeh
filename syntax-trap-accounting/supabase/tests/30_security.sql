@@ -185,6 +185,11 @@ begin
   -- onboarding by firm users
   perform t.as_user('firm_admin');
   perform t.lives('F12 firm admin can onboard a client', format('select onboard_tenant(%L, ''X'', %L, true, true, false, ''monthly'', 1, %L)', 'New Client', (select id from coa_templates where sector = 'retail'), t.id('firm1')));
+  perform t.lives('F12b firm admin can onboard a REVIEW-level client (internal setup is not blocked by the resulting viewer role)',
+     format('select onboard_tenant(%L, ''X'', %L, true, true, false, ''monthly'', 1, %L, ''review'')', 'Review Client', (select id from coa_templates where sector = 'retail'), t.id('firm1')));
+  perform t.ok('F12c ... and it has its CoA and periods', (select count(*) > 30 from accounts a join tenants x on x.id = a.tenant_id where x.name = 'Review Client')
+                                                       and (select count(*) = 12 from fiscal_periods f join tenants x on x.id = f.tenant_id where x.name = 'Review Client'));
+  perform t.throws('F12d clients cannot call the internal helpers', format('select clone_coa_template_core(%L, %L)', t.id('C'), (select id from coa_templates where sector = 'retail')), '%permission denied%');
   perform t.as_user('firm_viewer');
   perform t.throws('F13 firm viewer cannot onboard clients', format('select onboard_tenant(%L, ''X'', %L, true, true, false, ''monthly'', 1, %L)', 'Nope', (select id from coa_templates where sector = 'retail'), t.id('firm1')), '%only firm admins%');
   perform t.as_user('firm2_user');

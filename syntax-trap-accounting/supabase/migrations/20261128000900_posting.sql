@@ -452,7 +452,7 @@ begin
   values (v_tenant,'invoice','INV-'), (v_tenant,'credit_note','CN-'), (v_tenant,'bill','BILL-'),
          (v_tenant,'debit_note','DN-'), (v_tenant,'journal','JE-'), (v_tenant,'receipt','RCT-'),
          (v_tenant,'payment','PAY-');
-  perform clone_coa_template(v_tenant, p_template);
-  perform ensure_fiscal_year(v_tenant, p_opening_date);
+  perform clone_coa_template_core(v_tenant, p_template);
+  perform ensure_fiscal_year_core(v_tenant, p_opening_date);
   return v_tenant;
 end $$;

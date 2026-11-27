@@ -37,11 +37,12 @@ create table accounts (
   foreign key (parent_id, tenant_id) references accounts (id, tenant_id)
 );
 
-create function clone_coa_template(p_tenant uuid, p_template uuid) returns int
+-- Internal (no role check; not granted to clients): used by onboard_tenant, which has already
+-- authorised the caller. A firm onboarding a 'review'/'read' client is only a viewer afterwards.
+create function clone_coa_template_core(p_tenant uuid, p_template uuid) returns int
 language plpgsql security definer set search_path = public, pg_temp as $$
 declare v_base uuid; v_n int;
 begin
-  perform require_tenant_role(p_tenant, 'accountant');
   select id into v_base from coa_templates where sector = 'base' order by version desc limit 1;
   if v_base is null then raise exception 'base CoA template missing'; end if;
   if not exists (select 1 from coa_templates where id = p_template) then
@@ -68,6 +69,13 @@ begin
   return v_n;
 end $$;
 
+create function clone_coa_template(p_tenant uuid, p_template uuid) returns int
+language plpgsql security definer set search_path = public, pg_temp as $$
+begin
+  perform require_tenant_role(p_tenant, 'accountant');
+  return clone_coa_template_core(p_tenant, p_template);
+end $$;
+
 -- ---------- fiscal periods ------------------------------------------
 create table fiscal_periods (
   id          uuid primary key default gen_random_uuid(),
@@ -81,11 +89,10 @@ create table fiscal_periods (
 );
 
 -- Creates the 12 monthly periods of the fiscal year containing p_date.
-create function ensure_fiscal_year(p_tenant uuid, p_date date) returns int
+create function ensure_fiscal_year_core(p_tenant uuid, p_date date) returns int
 language plpgsql security definer set search_path = public, pg_temp as $$
 declare v_start_month int; v_year int; v_start date; v_n int := 0; i int; s date; e date;
 begin
-  perform require_tenant_role(p_tenant, 'accountant');
   select fiscal_year_start_month into v_start_month from tenants where id = p_tenant;
   if not found then raise exception 'unknown tenant'; end if;
   v_year  := extract(year from p_date)::int - case when extract(month from p_date)::int < v_start_month then 1 else 0 end;
@@ -100,6 +107,13 @@ begin
     end if;
   end loop;
   return v_n;
+end $$;
+
+create function ensure_fiscal_year(p_tenant uuid, p_date date) returns int
+language plpgsql security definer set search_path = public, pg_temp as $$
+begin
+  perform require_tenant_role(p_tenant, 'accountant');
+  return ensure_fiscal_year_core(p_tenant, p_date);
 end $$;
 
 -- open -> locked -> closed.  locked -> open allowed to anyone who may lock.
