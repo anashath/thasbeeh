@@ -217,3 +217,10 @@ begin
      format('select onboard_tenant(%L, null, %L)', 'orphan', (select id from coa_templates where sector = 'retail')), '%firm or an owner%');
 end $$;
 select t.as_system();
+
+-- ===== seeded parameters =====
+select t.eq('PAR1 guesthouse Green Tax USD 6 in force on 2027-04-05', tax_parameter_on('green_tax_per_night_usd_guesthouse', date '2027-04-05'), 6::numeric);
+select t.eq('PAR2 resort Green Tax USD 12', tax_parameter_on('green_tax_per_night_usd_resort', date '2027-04-05'), 12::numeric);
+select t.eq('PAR3 Green Tax not defined before 2025', tax_parameter_on('green_tax_per_night_usd_guesthouse', date '2024-12-31'), null::numeric);
+select t.eq('PAR4 TGST still 17% after 2026-10-01 (scope change, not a rate change)',
+  tax_rate_on((select id from tax_codes where code = 'TGST_STD' and tenant_id is null), date '2026-10-01'), 17::numeric);

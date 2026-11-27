@@ -79,7 +79,8 @@ Judgement calls:
 
 * `ggst_registration_threshold_mvr = 1,500,000` from 2027-01-01 — announced, not enacted (SQL left commented in `0012`).
 * `invoice_issue_deadline_days = 3` **is** seeded, flagged `UNCONFIRMED` in `source_ref`.
-* Green Tax per-night rate — add a dated `tax_parameters` row once confirmed.
+* Green Tax is seeded in `0014` (guesthouse USD 6, resort/hotel/vessel USD 12 per guest per night, from 2025-01-01) from MIRA circular summaries — verify against the official table.
+* **1 Oct 2026 GST change is not a rate change**: TGST stays 17%; the Eighth Amendment extends it to non-resident inbound-tourism suppliers (possibly postponed to 2027-04-01, unconfirmed). Nothing seeded; irrelevant to resident tenants' rate lookup.
 
 ## Needs input before go-live
 
