@@ -3,8 +3,9 @@
 Multi-tenant double-entry GL for Maldivian SMEs, sold through accounting firms.
 Stack: Supabase (Postgres + RLS) · Node/Express API · React/Vite PWA. See the build handoff for scope.
 
-**Status: database (weeks 1–3) complete; API (`api/`) built and tested; UI (`web/`) not started.**
-DB suite: 367 assertions; API suite: 32 end-to-end tests. See `api/README.md`.
+**Status: database (weeks 1–3) and API complete; web UI built (first full pass).**
+DB suite: 367 assertions · API: 32 integration tests · web: 22 unit tests + a full-stack browser flow (`web/scripts/e2e.sh`).
+See `api/README.md` and `web/README.md`.
 
 ```
 supabase/
